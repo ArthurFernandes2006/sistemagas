@@ -1,0 +1,136 @@
+<div class="container">
+  <!-- Cabeçalho da página -->
+  <header class="cabecalho">
+    <div>
+      <p class="eyebrow">SPRING BOOT + ANGULAR</p>
+      <h1>Cadastro de clientes</h1>
+      <p class="subtitulo">
+        Interface Angular conectada à API REST <code>/api/clientes</code>
+      </p>
+    </div>
+    <button type="button" class="botao principal" (click)="novo()">
+      + Novo cliente
+    </button>
+  </header>
+
+  <!-- Mensagens apresentadas após operações -->
+  <div class="aviso sucesso" role="status" *ngIf="mensagem">
+    {{ mensagem }}
+  </div>
+  <div class="aviso falha" role="alert" *ngIf="erro">
+    {{ erro }}
+  </div>
+
+  <!-- Listagem de clientes -->
+  <section class="painel" *ngIf="!exibindoFormulario">
+    <div class="barra">
+      <div>
+        <h2>Clientes cadastrados</h2>
+        <p>{{ clientes.length }} registro(s)</p>
+      </div>
+      <div class="acoes-barra">
+        <input type="search" aria-label="Pesquisar clientes"
+          placeholder="Pesquisar por nome, telefone ou bairro"
+          [(ngModel)]="filtro" />
+        <button class="botao secundario" type="button" (click)="listar()">
+          Atualizar
+        </button>
+      </div>
+    </div>
+
+    <p class="vazio" *ngIf="carregando">Carregando clientes...</p>
+    <div class="tabela-rolagem" *ngIf="!carregando">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th><th>Nome</th><th>Telefone</th>
+            <th>Endereço</th><th>Bairro</th>
+            <th>Situação</th><th>Ações</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let cliente of clientesFiltrados">
+            <td>{{ cliente.idCliente }}</td>
+            <td class="destaque">{{ cliente.nomeCliente }}</td>
+            <td>{{ cliente.telefone || '—' }}</td>
+            <td>{{ cliente.endereco || '—' }}</td>
+            <td>{{ cliente.bairro || '—' }}</td>
+            <td>
+              <span class="situacao" [class.inativo]="!cliente.ativo">
+                {{ cliente.ativo ? 'Ativo' : 'Inativo' }}
+              </span>
+            </td>
+            <td class="acoes">
+              <button class="link" type="button" (click)="editar(cliente)">
+                Editar
+              </button>
+              <button class="link perigo" type="button" (click)="excluir(cliente)">
+                Excluir
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="vazio" *ngIf="clientesFiltrados.length === 0">
+        Nenhum cliente encontrado.
+      </p>
+    </div>
+  </section>
+
+  <!-- Formulário de cadastro e edição -->
+  <section class="painel painel-form" *ngIf="exibindoFormulario">
+    <div class="barra">
+      <div>
+        <h2>{{ editandoId === null
+          ? 'Cadastrar cliente'
+          : 'Editar cliente #' + editandoId }}</h2>
+        <p>Preencha os campos e clique em Salvar.</p>
+      </div>
+    </div>
+    <form #cadastro="ngForm" (ngSubmit)="salvar(cadastro)">
+      <div class="campos">
+        <label>
+          Nome completo <span>*</span>
+          <input type="text" name="nomeCliente" [(ngModel)]="formulario.nomeCliente"
+            required maxlength="150" #nomeCliente="ngModel" />
+          <small *ngIf="nomeCliente.invalid && nomeCliente.touched">Informe o nome.</small>
+        </label>
+        <label>
+          Telefone <span>*</span>
+          <input type="tel" name="telefone" [(ngModel)]="formulario.telefone"
+            required maxlength="30" #telefone="ngModel" />
+          <small *ngIf="telefone.invalid && telefone.touched">Informe o telefone.</small>
+        </label>
+        <label>
+          Endereço <span>*</span>
+          <input type="text" name="endereco" [(ngModel)]="formulario.endereco"
+            required maxlength="200" #endereco="ngModel" />
+          <small *ngIf="endereco.invalid && endereco.touched">Informe o endereço.</small>
+        </label>
+        <label>
+          Bairro
+          <input type="text" name="bairro" [(ngModel)]="formulario.bairro"
+            maxlength="80" />
+        </label>
+      </div>
+      <label class="marcador">
+        <input type="checkbox" name="ativo" [(ngModel)]="formulario.ativo" />
+        Cliente ativo
+      </label>
+      <div class="botoes">
+        <button class="botao secundario" type="button" (click)="cancelar()">
+          Cancelar
+        </button>
+        <button class="botao principal" type="submit"
+          [disabled]="cadastro.invalid || salvando">
+          {{ salvando ? 'Salvando...' : 'Salvar cliente' }}
+        </button>
+      </div>
+    </form>
+  </section>
+
+  <footer>
+    A interface Thymeleaf original continua disponível em
+    <code>localhost:8080/clientes</code>.
+  </footer>
+</div>

@@ -1,0 +1,144 @@
+<div class="container">
+  <!-- Cabeçalho da página -->
+  <header class="cabecalho">
+    <div>
+      <p class="eyebrow">SPRING BOOT + ANGULAR</p>
+      <h1>Cadastro de pedidos</h1>
+      <p class="subtitulo">
+        Interface Angular conectada à API REST <code>/api/pedidos</code>
+      </p>
+    </div>
+    <button type="button" class="botao principal" (click)="novo()">
+      + Novo pedido
+    </button>
+  </header>
+
+  <!-- Mensagens apresentadas após operações -->
+  <div class="aviso sucesso" role="status" *ngIf="mensagem">
+    {{ mensagem }}
+  </div>
+  <div class="aviso falha" role="alert" *ngIf="erro">
+    {{ erro }}
+  </div>
+
+  <!-- Listagem de pedidos -->
+  <section class="painel" *ngIf="!exibindoFormulario">
+    <div class="barra">
+      <div>
+        <h2>Pedidos cadastrados</h2>
+        <p>{{ pedidos.length }} registro(s)</p>
+      </div>
+      <div class="acoes-barra">
+        <input type="search" aria-label="Pesquisar pedidos"
+          placeholder="Pesquisar por cliente, botijão ou data"
+          [(ngModel)]="filtro" />
+        <button class="botao secundario" type="button" (click)="listar()">
+          Atualizar
+        </button>
+      </div>
+    </div>
+
+    <p class="vazio" *ngIf="carregando">Carregando pedidos...</p>
+    <div class="tabela-rolagem" *ngIf="!carregando">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th><th>Cliente</th><th>Botijão</th>
+            <th>Data</th><th>Status</th><th>Ações</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let pedido of pedidosFiltrados">
+            <td>{{ pedido.idPedido }}</td>
+            <td class="destaque">{{ nomeCliente(pedido.idCliente) }}</td>
+            <td>{{ tipoBotijao(pedido.idBotijao) }}</td>
+            <td>{{ pedido.dataPedido || '—' }}</td>
+            <td>
+              <span class="situacao" [class.inativo]="!pedido.statusPedido">
+                {{ pedido.statusPedido ? 'Atendido' : 'Pendente' }}
+              </span>
+            </td>
+            <td class="acoes">
+              <button class="link" type="button" (click)="editar(pedido)">
+                Editar
+              </button>
+              <button class="link perigo" type="button" (click)="excluir(pedido)">
+                Excluir
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="vazio" *ngIf="pedidosFiltrados.length === 0">
+        Nenhum pedido encontrado.
+      </p>
+    </div>
+  </section>
+
+  <!-- Formulário de cadastro e edição -->
+  <section class="painel painel-form" *ngIf="exibindoFormulario">
+    <div class="barra">
+      <div>
+        <h2>{{ editandoId === null
+          ? 'Cadastrar pedido'
+          : 'Editar pedido #' + editandoId }}</h2>
+        <p>Preencha os campos e clique em Salvar.</p>
+      </div>
+    </div>
+    <form #cadastro="ngForm" (ngSubmit)="salvar(cadastro)">
+      <div class="campos">
+        <label>
+          Cliente <span>*</span>
+          <select name="idCliente" [(ngModel)]="formulario.idCliente"
+            required min="1" #idCliente="ngModel">
+            <option [ngValue]="0">Selecione um cliente</option>
+            <option *ngFor="let cliente of clientes"
+              [ngValue]="cliente.idCliente ?? 0">
+              #{{ cliente.idCliente }} — {{ cliente.nomeCliente }}
+            </option>
+          </select>
+          <small *ngIf="idCliente.invalid && idCliente.touched">
+            Selecione um cliente.
+          </small>
+        </label>
+        <label>
+          Botijão <span>*</span>
+          <select name="idBotijao" [(ngModel)]="formulario.idBotijao"
+            required min="1" #idBotijao="ngModel">
+            <option [ngValue]="0">Selecione um botijão</option>
+            <option *ngFor="let botijao of botijoes"
+              [ngValue]="botijao.idBotijao ?? 0">
+              #{{ botijao.idBotijao }} — {{ botijao.tipoBotijao }}
+            </option>
+          </select>
+          <small *ngIf="idBotijao.invalid && idBotijao.touched">
+            Selecione um botijão.
+          </small>
+        </label>
+        <label>
+          Data do pedido
+          <input type="date" name="dataPedido" [(ngModel)]="formulario.dataPedido" />
+          <small>Em branco, o backend usa a data atual.</small>
+        </label>
+      </div>
+      <label class="marcador">
+        <input type="checkbox" name="statusPedido" [(ngModel)]="formulario.statusPedido" />
+        Pedido atendido
+      </label>
+      <div class="botoes">
+        <button class="botao secundario" type="button" (click)="cancelar()">
+          Cancelar
+        </button>
+        <button class="botao principal" type="submit"
+          [disabled]="cadastro.invalid || salvando">
+          {{ salvando ? 'Salvando...' : 'Salvar pedido' }}
+        </button>
+      </div>
+    </form>
+  </section>
+
+  <footer>
+    A interface Thymeleaf original continua disponível em
+    <code>localhost:8080/pedidos</code>.
+  </footer>
+</div>

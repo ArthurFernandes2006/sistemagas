@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Formulário de Cliente | Sistema Gás</title>
+    <link rel="stylesheet" th:href="@{/css/Cliente.css}" href="/css/Cliente.css">
+</head>
+<body>
+<main class="container">
+    <header class="cabecalho">
+        <div>
+            <p class="eyebrow">SPRING BOOT + THYMELEAF</p>
+            <h1>Cadastro de clientes</h1>
+            <p class="subtitulo">Gerenciamento de clientes em <code>/clientes</code></p>
+        </div>
+        <a class="botao secundario" th:href="@{/clientes}" href="/clientes">Voltar</a>
+    </header>
+
+    <div class="aviso falha" role="alert" th:if="${erro}" th:text="${erro}">Verifique os dados.</div>
+
+    <section class="painel painel-form">
+        <div class="barra">
+            <div>
+                <h2 th:text="${editar} ? 'Editar cliente #' + ${cliente.idCliente} : 'Cadastrar cliente'">
+                    Cadastrar cliente
+                </h2>
+                <p>Preencha os campos e clique em Salvar.</p>
+            </div>
+        </div>
+
+        <form method="post"
+              th:object="${cliente}"
+              th:action="${editar} ? @{/clientes/atualizar/{id}(id=${cliente.idCliente})} : @{/clientes/salvar}">
+            <div class="campos">
+                <label for="nomeCliente">Nome completo <span>*</span>
+                    <input id="nomeCliente" type="text" th:field="*{nomeCliente}" required maxlength="150" autocomplete="name">
+                </label>
+
+                <label for="telefone">Telefone <span>*</span>
+                    <input id="telefone" type="tel" th:field="*{telefone}" required maxlength="30" autocomplete="tel">
+                </label>
+
+                <label for="endereco">Endereço <span>*</span>
+                    <input id="endereco" type="text" th:field="*{endereco}" required maxlength="200" autocomplete="street-address">
+                </label>
+
+                <label for="bairro">Bairro
+                    <input id="bairro" type="text" th:field="*{bairro}" maxlength="100">
+                </label>
+            </div>
+
+            <label class="marcador" for="ativo">
+                <input id="ativo" type="checkbox" th:field="*{ativo}"> Cliente ativo
+            </label>
+
+            <div class="botoes">
+                <a class="botao secundario" th:href="@{/clientes}" href="/clientes">Cancelar</a>
+                <button class="botao principal" type="submit">Salvar cliente</button>
+            </div>
+        </form>
+    </section>
+</main>
+</body>
+</html>

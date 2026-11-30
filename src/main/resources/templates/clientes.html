@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Clientes | Sistema Gás</title>
+    <link rel="stylesheet" th:href="@{/css/Cliente.css}" href="/css/Cliente.css">
+</head>
+<body>
+<main class="container">
+    <header class="cabecalho">
+        <div>
+            <p class="eyebrow">SPRING BOOT + THYMELEAF</p>
+            <h1>Cadastro de clientes</h1>
+            <p class="subtitulo">Gerenciamento de clientes em <code>/clientes</code></p>
+        </div>
+        <a class="botao principal btn-extra" th:href="@{/clientes/novo}" href="/clientes/novo">+ Novo cliente</a>
+    </header>
+
+    <div class="aviso sucesso" role="status" th:if="${mensagem}" th:text="${mensagem}">Operação concluída.</div>
+    <div class="aviso falha" role="alert" th:if="${erro}" th:text="${erro}">Ocorreu um erro.</div>
+
+    <section class="painel">
+        <div class="barra">
+            <div>
+                <h2>Clientes cadastrados</h2>
+                <p><span th:text="${#lists.size(clientes)}">0</span> registro(s)</p>
+            </div>
+            <div class="acoes-barra">
+                <input id="pesquisaClientes" type="search" aria-label="Pesquisar clientes"
+                       placeholder="Pesquisar por nome, telefone ou endereço" autocomplete="off">
+                <button id="atualizarClientes" type="button" class="botao secundario">Atualizar</button>
+            </div>
+        </div>
+
+        <div class="tabela-rolagem">
+            <table aria-label="Lista de clientes">
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Nome</th>
+                    <th>Telefone</th>
+                    <th>Endereço</th>
+                    <th>Bairro</th>
+                    <th>Situação</th>
+                    <th>Ações</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr class="linha-cliente" th:each="c : ${clientes}">
+                    <td th:text="${c.idCliente}">1</td>
+                    <td class="destaque" th:text="${c.nomeCliente}">Cliente exemplo</td>
+                    <td th:text="${#strings.isEmpty(c.telefone) ? '-' : c.telefone}">-</td>
+                    <td th:text="${#strings.isEmpty(c.endereco) ? '-' : c.endereco}">-</td>
+                    <td th:text="${#strings.isEmpty(c.bairro) ? '-' : c.bairro}">-</td>
+                    <td>
+                        <span class="situacao"
+                              th:classappend="${c.ativo} ? 'ativo' : 'inativo'"
+                              th:text="${c.ativo} ? 'Ativo' : 'Inativo'">Ativo</span>
+                    </td>
+                    <td class="acoes">
+                        <a class="link" th:href="@{/clientes/editar/{id}(id=${c.idCliente})}" href="#">Editar</a>
+                        <form method="post"
+                              th:action="@{/clientes/excluir/{id}(id=${c.idCliente})}"
+                              onsubmit="return confirm('Excluir este cliente?');">
+                            <button class="link perigo" type="submit">Excluir</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+
+            <p id="mensagemSemRegistros" class="vazio mensagem-sem-registros" th:if="${#lists.isEmpty(clientes)}">
+                Nenhum cliente encontrado.
+            </p>
+            <p id="mensagemFiltroVazio" class="vazio mensagem-sem-registros" hidden>
+                Nenhum cliente encontrado com o filtro informado.
+            </p>
+        </div>
+    </section>
+</main>
+
+<script>
+    const pesquisa = document.getElementById('pesquisaClientes');
+    const linhas = Array.from(document.querySelectorAll('.linha-cliente'));
+    const avisoFiltro = document.getElementById('mensagemFiltroVazio');
+
+    if (pesquisa) {
+        pesquisa.addEventListener('input', function () {
+            const termo = this.value.trim().toLocaleLowerCase('pt-BR');
+            let visiveis = 0;
+
+            linhas.forEach(linha => {
+                const colunas = linha.querySelectorAll('td');
+                const texto = [colunas[1], colunas[2], colunas[3], colunas[4]]
+                    .filter(Boolean)
+                    .map(c => c.textContent)
+                    .join(' ')
+                    .toLocaleLowerCase('pt-BR');
+
+                const corresponde = texto.includes(termo);
+                linha.hidden = !corresponde;
+                if (corresponde) visiveis++;
+            });
+
+            if (avisoFiltro) {
+                avisoFiltro.hidden = visiveis !== 0 || linhas.length === 0;
+            }
+        });
+    }
+
+    const btnAtualizar = document.getElementById('atualizarClientes');
+    if (btnAtualizar) {
+        btnAtualizar.addEventListener('click', () => window.location.reload());
+    }
+</script>
+</body>
+</html>

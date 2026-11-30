@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Formulário de Pedido | Sistema Gás</title>
+    <link rel="stylesheet" th:href="@{/css/Cliente.css}" href="/css/Cliente.css">
+</head>
+<body>
+<main class="container">
+    <header class="cabecalho">
+        <div>
+            <p class="eyebrow">SPRING BOOT + THYMELEAF</p>
+            <h1>Cadastro de pedidos</h1>
+            <p class="subtitulo">Gerenciamento de pedidos em <code>/pedidos</code></p>
+        </div>
+        <a class="botao secundario" th:href="@{/pedidos}" href="/pedidos">Voltar</a>
+    </header>
+
+    <div class="aviso falha" role="alert" th:if="${erro}" th:text="${erro}">Verifique os dados.</div>
+
+    <section class="painel painel-form">
+        <div class="barra">
+            <div>
+                <h2 th:text="${editar} ? 'Editar pedido #' + ${pedido.idPedido} : 'Cadastrar pedido'">
+                    Cadastrar pedido
+                </h2>
+                <p>Preencha os campos e clique em Salvar.</p>
+            </div>
+        </div>
+
+        <form method="post"
+              th:object="${pedido}"
+              th:action="${editar} ? @{/pedidos/atualizar/{id}(id=${pedido.idPedido})} : @{/pedidos/salvar}">
+            <div class="campos">
+                <label for="idCliente">ID do cliente <span>*</span>
+                    <input id="idCliente" type="number" min="1" th:field="*{idCliente}" required>
+                </label>
+
+                <label for="idBotijao">ID do botijão <span>*</span>
+                    <input id="idBotijao" type="number" min="1" th:field="*{idBotijao}" required>
+                </label>
+
+                <label for="dataPedido">Data do pedido
+                    <input id="dataPedido" type="date" th:field="*{dataPedido}">
+                </label>
+            </div>
+
+            <label class="marcador" for="statusPedido">
+                <input id="statusPedido" type="checkbox" th:field="*{statusPedido}"> Pedido concluído
+            </label>
+
+            <div class="botoes">
+                <a class="botao secundario" th:href="@{/pedidos}" href="/pedidos">Cancelar</a>
+                <button class="botao principal" type="submit">Salvar pedido</button>
+            </div>
+        </form>
+    </section>
+</main>
+</body>
+</html>

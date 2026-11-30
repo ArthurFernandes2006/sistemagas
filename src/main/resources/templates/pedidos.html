@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Pedidos | Sistema Gás</title>
+    <link rel="stylesheet" th:href="@{/css/Cliente.css}" href="/css/Cliente.css">
+</head>
+<body>
+<main class="container">
+    <header class="cabecalho">
+        <div>
+            <p class="eyebrow">SPRING BOOT + THYMELEAF</p>
+            <h1>Cadastro de pedidos</h1>
+            <p class="subtitulo">Gerenciamento de pedidos em <code>/pedidos</code></p>
+        </div>
+        <a class="botao principal btn-extra" th:href="@{/pedidos/novo}" href="/pedidos/novo">+ Novo pedido</a>
+    </header>
+
+    <div class="aviso sucesso" role="status" th:if="${mensagem}" th:text="${mensagem}">Operação concluída.</div>
+    <div class="aviso falha" role="alert" th:if="${erro}" th:text="${erro}">Ocorreu um erro.</div>
+
+    <section class="painel">
+        <div class="barra">
+            <div>
+                <h2>Pedidos cadastrados</h2>
+                <p><span th:text="${#lists.size(pedidos)}">0</span> registro(s)</p>
+            </div>
+            <div class="acoes-barra">
+                <input id="pesquisaPedidos" type="search" aria-label="Pesquisar pedidos"
+                       placeholder="Pesquisar por ID do pedido, cliente ou botijão" autocomplete="off">
+                <button id="atualizarPedidos" type="button" class="botao secundario">Atualizar</button>
+            </div>
+        </div>
+
+        <div class="tabela-rolagem">
+            <table aria-label="Lista de pedidos">
+                <thead>
+                <tr>
+                    <th>ID Pedido</th>
+                    <th>ID Cliente</th>
+                    <th>ID Botijão</th>
+                    <th>Data</th>
+                    <th>Status</th>
+                    <th>Ações</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr class="linha-pedido" th:each="p : ${pedidos}">
+                    <td th:text="${p.idPedido}">1</td>
+                    <td class="destaque" th:text="${p.idCliente}">1</td>
+                    <td th:text="${p.idBotijao}">1</td>
+                    <td th:text="${p.dataPedido != null ? #temporals.format(p.dataPedido, 'dd/MM/yyyy') : '-'}">-</td>
+                    <td>
+                        <span class="situacao"
+                              th:classappend="${p.statusPedido} ? 'ativo' : 'inativo'"
+                              th:text="${p.statusPedido} ? 'Concluído' : 'Pendente'">Pendente</span>
+                    </td>
+                    <td class="acoes">
+                        <a class="link" th:href="@{/pedidos/editar/{id}(id=${p.idPedido})}" href="#">Editar</a>
+                        <form method="post"
+                              th:action="@{/pedidos/excluir/{id}(id=${p.idPedido})}"
+                              onsubmit="return confirm('Excluir este pedido?');">
+                            <button class="link perigo" type="submit">Excluir</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+
+            <p id="mensagemSemRegistros" class="vazio mensagem-sem-registros" th:if="${#lists.isEmpty(pedidos)}">
+                Nenhum pedido encontrado.
+            </p>
+            <p id="mensagemFiltroVazio" class="vazio mensagem-sem-registros" hidden>
+                Nenhum pedido encontrado com o filtro informado.
+            </p>
+        </div>
+    </section>
+</main>
+
+<script>
+    const pesquisa = document.getElementById('pesquisaPedidos');
+    const linhas = Array.from(document.querySelectorAll('.linha-pedido'));
+    const avisoFiltro = document.getElementById('mensagemFiltroVazio');
+
+    if (pesquisa) {
+        pesquisa.addEventListener('input', function () {
+            const termo = this.value.trim().toLocaleLowerCase('pt-BR');
+            let visiveis = 0;
+
+            linhas.forEach(linha => {
+                const colunas = linha.querySelectorAll('td');
+                const texto = [colunas[0], colunas[1], colunas[2], colunas[3]]
+                    .filter(Boolean)
+                    .map(c => c.textContent)
+                    .join(' ')
+                    .toLocaleLowerCase('pt-BR');
+
+                const corresponde = texto.includes(termo);
+                linha.hidden = !corresponde;
+                if (corresponde) visiveis++;
+            });
+
+            if (avisoFiltro) {
+                avisoFiltro.hidden = visiveis !== 0 || linhas.length === 0;
+            }
+        });
+    }
+
+    const btnAtualizar = document.getElementById('atualizarPedidos');
+    if (btnAtualizar) {
+        btnAtualizar.addEventListener('click', () => window.location.reload());
+    }
+</script>
+</body>
+</html>

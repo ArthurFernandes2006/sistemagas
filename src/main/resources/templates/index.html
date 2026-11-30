@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sistema Gás</title>
+    <link rel="stylesheet" th:href="@{/css/Cliente.css}" href="/css/Cliente.css">
+</head>
+<body>
+<main class="container">
+    <header class="cabecalho">
+        <div>
+            <p class="eyebrow">SPRING BOOT + THYMELEAF</p>
+            <h1>Sistema Gás</h1>
+            <p class="subtitulo">Controle de clientes, botijões e pedidos</p>
+        </div>
+    </header>
+
+    <section class="painel">
+        <div class="barra">
+            <div>
+                <h2>O que você quer gerenciar?</h2>
+                <p>Escolha uma das áreas abaixo.</p>
+            </div>
+        </div>
+
+        <div class="botoes">
+            <a class="botao principal" th:href="@{/clientes}" href="/clientes">Clientes</a>
+            <a class="botao principal" th:href="@{/botijoes}" href="/botijoes">Botijões</a>
+            <a class="botao principal" th:href="@{/pedidos}" href="/pedidos">Pedidos</a>
+        </div>
+
+        <p class="subtitulo" style="margin-top: 24px;">
+            API REST disponível em <code>/api/clientes</code>, <code>/api/botijoes</code> e <code>/api/pedidos</code>.
+            Console do banco H2 em <a class="link" th:href="@{/h2-console}" href="/h2-console">/h2-console</a>.
+        </p>
+    </section>
+</main>
+</body>
+</html>

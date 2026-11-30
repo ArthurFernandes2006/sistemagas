@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Formulário de Botijão | Sistema Gás</title>
+    <link rel="stylesheet" th:href="@{/css/Cliente.css}" href="/css/Cliente.css">
+</head>
+<body>
+<main class="container">
+    <header class="cabecalho">
+        <div>
+            <p class="eyebrow">SPRING BOOT + THYMELEAF</p>
+            <h1>Cadastro de botijões</h1>
+            <p class="subtitulo">Controle de estoque em <code>/botijoes</code></p>
+        </div>
+        <a class="botao secundario" th:href="@{/botijoes}" href="/botijoes">Voltar</a>
+    </header>
+
+    <div class="aviso falha" role="alert" th:if="${erro}" th:text="${erro}">Verifique os dados.</div>
+
+    <section class="painel painel-form">
+        <div class="barra">
+            <div>
+                <h2 th:text="${editar} ? 'Editar botijão #' + ${botijao.idBotijao} : 'Cadastrar botijão'">
+                    Cadastrar botijão
+                </h2>
+                <p>Preencha os campos e clique em Salvar.</p>
+            </div>
+        </div>
+
+        <form method="post"
+              th:object="${botijao}"
+              th:action="${editar} ? @{/botijoes/atualizar/{id}(id=${botijao.idBotijao})} : @{/botijoes/salvar}">
+            <div class="campos">
+                <label for="tipoBotijao">Tipo do botijão <span>*</span>
+                    <input id="tipoBotijao" type="text" th:field="*{tipoBotijao}" required maxlength="50" placeholder="Ex.: P13, P20, P45">
+                </label>
+
+                <label for="pesoBotijao">Peso (kg) <span>*</span>
+                    <input id="pesoBotijao" type="number" step="0.01" min="0.01" th:field="*{pesoBotijao}" required>
+                </label>
+
+                <label for="valorUnitario">Valor unitário (R$) <span>*</span>
+                    <input id="valorUnitario" type="number" step="0.01" min="0.01" th:field="*{valorUnitario}" required>
+                </label>
+
+                <label for="quantidadeEstoque">Quantidade em estoque <span>*</span>
+                    <input id="quantidadeEstoque" type="number" step="1" min="0" th:field="*{quantidadeEstoque}" required>
+                </label>
+            </div>
+
+            <div class="botoes">
+                <a class="botao secundario" th:href="@{/botijoes}" href="/botijoes">Cancelar</a>
+                <button class="botao principal" type="submit">Salvar botijão</button>
+            </div>
+        </form>
+    </section>
+</main>
+</body>
+</html>

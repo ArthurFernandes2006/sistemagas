@@ -1,0 +1,29 @@
+<header class="menu-principal">
+  <div class="menu-conteudo">
+    <div>
+      <p class="menu-titulo">SISTEMA DE GÁS</p>
+      <p class="menu-subtitulo">Angular 22 + Spring Boot</p>
+    </div>
+    <nav aria-label="Telas do sistema">
+      <button type="button" [class.ativa]="aba === 'clientes'" (click)="aba = 'clientes'">
+        Clientes
+      </button>
+      <button type="button" [class.ativa]="aba === 'botijoes'" (click)="aba = 'botijoes'">
+        Botijões
+      </button>
+      <button type="button" [class.ativa]="aba === 'pedidos'" (click)="aba = 'pedidos'">
+        Pedidos
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  @if (aba === 'clientes') {
+    <app-clientes />
+  } @else if (aba === 'botijoes') {
+    <app-botijoes />
+  } @else {
+    <app-pedidos />
+  }
+</main>

@@ -1,0 +1,483 @@
+{
+  "info": {
+    "_postman_id": "sistemagas-crud-angular-spring",
+    "name": "Sistemagas - API REST (Spring Boot + Lombok)",
+    "description": "Roteiro de validação dos endpoints /api/clientes, /api/botijoes e /api/pedidos. Importe no Postman, mantenha o Spring Boot na porta 8080 e execute as requisições na ordem de cada pasta. As pastas Clientes e Botijões criam e excluem seu próprio registro; a pasta Pedidos cria clientes/botijões auxiliares e os remove no final.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://127.0.0.1:8080" },
+    { "key": "clienteId", "value": "1" },
+    { "key": "botijaoId", "value": "1" },
+    { "key": "pedidoId", "value": "1" },
+    { "key": "pedidoClienteId", "value": "1" },
+    { "key": "pedidoBotijaoId", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "Clientes",
+      "item": [
+        {
+          "name": "1. Listar clientes",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/clientes"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Retorna uma lista', () => pm.response.to.be.an('array'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2. Cadastrar cliente",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nomeCliente\": \"Cliente Postman\",\n  \"telefone\": \"(11) 90000-0000\",\n  \"endereco\": \"Rua de Teste, 10\",\n  \"bairro\": \"Centro\",\n  \"ativo\": true\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/clientes"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "const cliente = pm.response.json();",
+                  "pm.collectionVariables.set('clienteId', cliente.idCliente);",
+                  "pm.test('ID gerado pelo banco', () => pm.expect(cliente.idCliente).to.be.a('number'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "3. Buscar cliente por ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/clientes/{{clienteId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('ID conferido', () => pm.expect(pm.response.json().idCliente).to.eql(Number(pm.collectionVariables.get('clienteId'))));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "4. Atualizar cliente",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nomeCliente\": \"Cliente Postman Atualizado\",\n  \"telefone\": \"(11) 90000-1111\",\n  \"endereco\": \"Rua de Teste, 20\",\n  \"bairro\": \"Centro\",\n  \"ativo\": true\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/clientes/{{clienteId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Nome atualizado', () => pm.expect(pm.response.json().nomeCliente).to.eql('Cliente Postman Atualizado'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "5. Excluir cliente",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/clientes/{{clienteId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Botijões",
+      "item": [
+        {
+          "name": "1. Listar botijões",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/botijoes"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Retorna uma lista', () => pm.response.to.be.an('array'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2. Cadastrar botijão",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipoBotijao\": \"P13 Postman\",\n  \"pesoBotijao\": 13.0,\n  \"valorUnitario\": 70.00,\n  \"quantidadeEstoque\": 15\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/botijoes"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "const botijao = pm.response.json();",
+                  "pm.collectionVariables.set('botijaoId', botijao.idBotijao);",
+                  "pm.test('ID gerado pelo banco', () => pm.expect(botijao.idBotijao).to.be.a('number'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "3. Buscar botijão por ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/botijoes/{{botijaoId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('ID conferido', () => pm.expect(pm.response.json().idBotijao).to.eql(Number(pm.collectionVariables.get('botijaoId'))));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "4. Atualizar botijão",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipoBotijao\": \"P13 Atualizado\",\n  \"pesoBotijao\": 13.0,\n  \"valorUnitario\": 75.00,\n  \"quantidadeEstoque\": 20\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/botijoes/{{botijaoId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Tipo atualizado', () => pm.expect(pm.response.json().tipoBotijao).to.eql('P13 Atualizado'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "5. Excluir botijão",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/botijoes/{{botijaoId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Pedidos",
+      "item": [
+        {
+          "name": "1. Listar pedidos",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/pedidos"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Retorna uma lista', () => pm.response.to.be.an('array'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2. Preparar cliente para o pedido",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nomeCliente\": \"Cliente do Pedido Postman\",\n  \"telefone\": \"(11) 90000-2222\",\n  \"endereco\": \"Rua do Pedido, 30\",\n  \"bairro\": \"Centro\",\n  \"ativo\": true\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/clientes"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('pedidoClienteId', pm.response.json().idCliente);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "3. Preparar botijão para o pedido",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipoBotijao\": \"P20 Pedido Postman\",\n  \"pesoBotijao\": 20.0,\n  \"valorUnitario\": 95.00,\n  \"quantidadeEstoque\": 10\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/botijoes"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('pedidoBotijaoId', pm.response.json().idBotijao);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "4. Cadastrar pedido",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"idCliente\": {{pedidoClienteId}},\n  \"idBotijao\": {{pedidoBotijaoId}},\n  \"dataPedido\": \"2026-11-30\",\n  \"statusPedido\": false\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/pedidos"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "const pedido = pm.response.json();",
+                  "pm.collectionVariables.set('pedidoId', pedido.idPedido);",
+                  "pm.test('ID gerado pelo banco', () => pm.expect(pedido.idPedido).to.be.a('number'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "5. Buscar pedido por ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/pedidos/{{pedidoId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('ID conferido', () => pm.expect(pm.response.json().idPedido).to.eql(Number(pm.collectionVariables.get('pedidoId'))));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "6. Atualizar pedido",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"idCliente\": {{pedidoClienteId}},\n  \"idBotijao\": {{pedidoBotijaoId}},\n  \"dataPedido\": \"2026-11-30\",\n  \"statusPedido\": true\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/pedidos/{{pedidoId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Status atualizado', () => pm.expect(pm.response.json().statusPedido).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "7. Excluir pedido",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/pedidos/{{pedidoId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "8. Limpar cliente auxiliar",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/clientes/{{pedidoClienteId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "9. Limpar botijão auxiliar",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/botijoes/{{pedidoBotijaoId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Validação Lombok/Bean Validation",
+      "item": [
+        {
+          "name": "Cliente inválido deve retornar 400",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nomeCliente\": \"\",\n  \"telefone\": \"\",\n  \"endereco\": \"\",\n  \"ativo\": true\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/clientes"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

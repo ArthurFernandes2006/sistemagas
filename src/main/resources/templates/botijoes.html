@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Botijões | Sistema Gás</title>
+    <link rel="stylesheet" th:href="@{/css/Cliente.css}" href="/css/Cliente.css">
+</head>
+<body>
+<main class="container">
+    <header class="cabecalho">
+        <div>
+            <p class="eyebrow">SPRING BOOT + THYMELEAF</p>
+            <h1>Cadastro de botijões</h1>
+            <p class="subtitulo">Controle de estoque em <code>/botijoes</code></p>
+        </div>
+        <a class="botao principal btn-extra" th:href="@{/botijoes/novo}" href="/botijoes/novo">+ Novo botijão</a>
+    </header>
+
+    <div class="aviso sucesso" role="status" th:if="${mensagem}" th:text="${mensagem}">Operação concluída.</div>
+    <div class="aviso falha" role="alert" th:if="${erro}" th:text="${erro}">Ocorreu um erro.</div>
+
+    <section class="painel">
+        <div class="barra">
+            <div>
+                <h2>Botijões cadastrados</h2>
+                <p><span th:text="${#lists.size(botijoes)}">0</span> registro(s)</p>
+            </div>
+            <div class="acoes-barra">
+                <input id="pesquisaBotijoes" type="search" aria-label="Pesquisar botijões"
+                       placeholder="Pesquisar por tipo ou peso" autocomplete="off">
+                <button id="atualizarBotijoes" type="button" class="botao secundario">Atualizar</button>
+            </div>
+        </div>
+
+        <div class="tabela-rolagem">
+            <table aria-label="Lista de botijões">
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Tipo</th>
+                    <th>Peso (kg)</th>
+                    <th>Valor unitário</th>
+                    <th>Estoque</th>
+                    <th>Ações</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr class="linha-botijao" th:each="b : ${botijoes}">
+                    <td th:text="${b.idBotijao}">1</td>
+                    <td class="destaque" th:text="${b.tipoBotijao}">P13</td>
+                    <td th:text="${b.pesoBotijao}">13.0</td>
+                    <td th:text="${'R$ ' + #numbers.formatDecimal(b.valorUnitario, 1, 'COMMA', 2, 'POINT')}">R$ 0,00</td>
+                    <td th:text="${b.quantidadeEstoque}">0</td>
+                    <td class="acoes">
+                        <a class="link" th:href="@{/botijoes/editar/{id}(id=${b.idBotijao})}" href="#">Editar</a>
+                        <form method="post"
+                              th:action="@{/botijoes/excluir/{id}(id=${b.idBotijao})}"
+                              onsubmit="return confirm('Excluir este botijão?');">
+                            <button class="link perigo" type="submit">Excluir</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+
+            <p id="mensagemSemRegistros" class="vazio mensagem-sem-registros" th:if="${#lists.isEmpty(botijoes)}">
+                Nenhum botijão encontrado.
+            </p>
+            <p id="mensagemFiltroVazio" class="vazio mensagem-sem-registros" hidden>
+                Nenhum botijão encontrado com o filtro informado.
+            </p>
+        </div>
+    </section>
+</main>
+
+<script>
+    const pesquisa = document.getElementById('pesquisaBotijoes');
+    const linhas = Array.from(document.querySelectorAll('.linha-botijao'));
+    const avisoFiltro = document.getElementById('mensagemFiltroVazio');
+
+    if (pesquisa) {
+        pesquisa.addEventListener('input', function () {
+            const termo = this.value.trim().toLocaleLowerCase('pt-BR');
+            let visiveis = 0;
+
+            linhas.forEach(linha => {
+                const colunas = linha.querySelectorAll('td');
+                const texto = [colunas[1], colunas[2]]
+                    .filter(Boolean)
+                    .map(c => c.textContent)
+                    .join(' ')
+                    .toLocaleLowerCase('pt-BR');
+
+                const corresponde = texto.includes(termo);
+                linha.hidden = !corresponde;
+                if (corresponde) visiveis++;
+            });
+
+            if (avisoFiltro) {
+                avisoFiltro.hidden = visiveis !== 0 || linhas.length === 0;
+            }
+        });
+    }
+
+    const btnAtualizar = document.getElementById('atualizarBotijoes');
+    if (btnAtualizar) {
+        btnAtualizar.addEventListener('click', () => window.location.reload());
+    }
+</script>
+</body>
+</html>

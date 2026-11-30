@@ -1,0 +1,134 @@
+<div class="container">
+  <!-- Cabeçalho da página -->
+  <header class="cabecalho">
+    <div>
+      <p class="eyebrow">SPRING BOOT + ANGULAR</p>
+      <h1>Cadastro de botijões</h1>
+      <p class="subtitulo">
+        Interface Angular conectada à API REST <code>/api/botijoes</code>
+      </p>
+    </div>
+    <button type="button" class="botao principal" (click)="novo()">
+      + Novo botijão
+    </button>
+  </header>
+
+  <!-- Mensagens apresentadas após operações -->
+  <div class="aviso sucesso" role="status" *ngIf="mensagem">
+    {{ mensagem }}
+  </div>
+  <div class="aviso falha" role="alert" *ngIf="erro">
+    {{ erro }}
+  </div>
+
+  <!-- Listagem de botijões -->
+  <section class="painel" *ngIf="!exibindoFormulario">
+    <div class="barra">
+      <div>
+        <h2>Botijões cadastrados</h2>
+        <p>{{ botijoes.length }} registro(s)</p>
+      </div>
+      <div class="acoes-barra">
+        <input type="search" aria-label="Pesquisar botijões"
+          placeholder="Pesquisar por tipo" [(ngModel)]="filtro" />
+        <button class="botao secundario" type="button" (click)="listar()">
+          Atualizar
+        </button>
+      </div>
+    </div>
+
+    <p class="vazio" *ngIf="carregando">Carregando botijões...</p>
+    <div class="tabela-rolagem" *ngIf="!carregando">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th><th>Tipo</th><th>Peso (kg)</th>
+            <th>Valor unitário</th><th>Estoque</th><th>Ações</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let botijao of botijoesFiltrados">
+            <td>{{ botijao.idBotijao }}</td>
+            <td class="destaque">{{ botijao.tipoBotijao }}</td>
+            <td>{{ botijao.pesoBotijao }}</td>
+            <td>R$ {{ botijao.valorUnitario }}</td>
+            <td>{{ botijao.quantidadeEstoque }}</td>
+            <td class="acoes">
+              <button class="link" type="button" (click)="editar(botijao)">
+                Editar
+              </button>
+              <button class="link perigo" type="button" (click)="excluir(botijao)">
+                Excluir
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="vazio" *ngIf="botijoesFiltrados.length === 0">
+        Nenhum botijão encontrado.
+      </p>
+    </div>
+  </section>
+
+  <!-- Formulário de cadastro e edição -->
+  <section class="painel painel-form" *ngIf="exibindoFormulario">
+    <div class="barra">
+      <div>
+        <h2>{{ editandoId === null
+          ? 'Cadastrar botijão'
+          : 'Editar botijão #' + editandoId }}</h2>
+        <p>Preencha os campos e clique em Salvar.</p>
+      </div>
+    </div>
+    <form #cadastro="ngForm" (ngSubmit)="salvar(cadastro)">
+      <div class="campos">
+        <label>
+          Tipo do botijão <span>*</span>
+          <input type="text" name="tipoBotijao" [(ngModel)]="formulario.tipoBotijao"
+            required maxlength="80" #tipoBotijao="ngModel" />
+          <small *ngIf="tipoBotijao.invalid && tipoBotijao.touched">
+            Informe o tipo do botijão.
+          </small>
+        </label>
+        <label>
+          Peso (kg) <span>*</span>
+          <input type="number" name="pesoBotijao" [(ngModel)]="formulario.pesoBotijao"
+            required min="0.01" step="0.01" #pesoBotijao="ngModel" />
+          <small *ngIf="pesoBotijao.invalid && pesoBotijao.touched">
+            Informe um peso válido.
+          </small>
+        </label>
+        <label>
+          Valor unitário (R$) <span>*</span>
+          <input type="number" name="valorUnitario" [(ngModel)]="formulario.valorUnitario"
+            required min="0.01" step="0.01" #valorUnitario="ngModel" />
+          <small *ngIf="valorUnitario.invalid && valorUnitario.touched">
+            Informe um valor válido.
+          </small>
+        </label>
+        <label>
+          Quantidade em estoque <span>*</span>
+          <input type="number" name="quantidadeEstoque" [(ngModel)]="formulario.quantidadeEstoque"
+            required min="0" step="1" #quantidadeEstoque="ngModel" />
+          <small *ngIf="quantidadeEstoque.invalid && quantidadeEstoque.touched">
+            A quantidade não pode ser negativa.
+          </small>
+        </label>
+      </div>
+      <div class="botoes">
+        <button class="botao secundario" type="button" (click)="cancelar()">
+          Cancelar
+        </button>
+        <button class="botao principal" type="submit"
+          [disabled]="cadastro.invalid || salvando">
+          {{ salvando ? 'Salvando...' : 'Salvar botijão' }}
+        </button>
+      </div>
+    </form>
+  </section>
+
+  <footer>
+    A interface Thymeleaf original continua disponível em
+    <code>localhost:8080/botijoes</code>.
+  </footer>
+</div>

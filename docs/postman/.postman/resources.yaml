@@ -1,0 +1,7 @@
+# Use this workspace to collaborate
+workspace:
+  id: 2d00c54f-3351-4b6a-8dd2-e6826bda0e22
+
+localResources:
+  collections:
+    - ../Sistemagas.postman_collection.json
