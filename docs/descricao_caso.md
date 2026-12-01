@@ -54,8 +54,6 @@ Registra as transações de venda, vinculando um cliente a um botijão específi
 
 ```mermaid
 erDiagram
-    CLIENTE ||--o{ PEDIDO : realiza}  
-    BOTIJAO ||--o{ PEDIDO : compoe}
 
     CLIENTE {
         int idCliente PK
