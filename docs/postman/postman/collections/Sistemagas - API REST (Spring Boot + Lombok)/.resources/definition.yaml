@@ -1,0 +1,9 @@
+$kind: collection
+description: Roteiro de validação dos endpoints /api/clientes, /api/botijoes e /api/pedidos. Importe no Postman, mantenha o Spring Boot na porta 8080 e execute as requisições na ordem de cada pasta. As pastas Clientes e Botijões criam e excluem seu próprio registro; a pasta Pedidos cria clientes/botijões auxiliares e os remove no final.
+variables:
+  baseUrl: http://127.0.0.1:8080
+  clienteId: "1"
+  botijaoId: "1"
+  pedidoId: "1"
+  pedidoClienteId: "1"
+  pedidoBotijaoId: "1"

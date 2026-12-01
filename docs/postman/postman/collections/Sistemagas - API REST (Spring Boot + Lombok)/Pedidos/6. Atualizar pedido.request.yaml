@@ -1,0 +1,21 @@
+$kind: http-request
+url: "{{baseUrl}}/api/pedidos/{{pedidoId}}"
+method: PUT
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "idCliente": {{pedidoClienteId}},
+      "idBotijao": {{pedidoBotijaoId}},
+      "dataPedido": "2026-11-30",
+      "statusPedido": true
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status 200', () => pm.response.to.have.status(200));
+      pm.test('Status atualizado', () => pm.expect(pm.response.json().statusPedido).to.eql(true));
+    language: text/javascript
+order: 6000

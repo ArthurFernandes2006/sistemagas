@@ -5,3 +5,7 @@ workspace:
 localResources:
   collections:
     - ../Sistemagas.postman_collection.json
+
+cloudResources:
+  collections:
+    ../postman/collections/Sistemagas - API REST (Spring Boot + Lombok): 688dda7f-1ef2-4f6d-97ab-7d84912d01a0

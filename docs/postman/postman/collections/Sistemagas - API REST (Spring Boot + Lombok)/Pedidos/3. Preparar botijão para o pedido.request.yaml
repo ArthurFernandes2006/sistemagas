@@ -1,0 +1,21 @@
+$kind: http-request
+url: "{{baseUrl}}/api/botijoes"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "tipoBotijao": "P20 Pedido Postman",
+      "pesoBotijao": 20.0,
+      "valorUnitario": 95.00,
+      "quantidadeEstoque": 10
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status 201', () => pm.response.to.have.status(201));
+      pm.collectionVariables.set('pedidoBotijaoId', pm.response.json().idBotijao);
+    language: text/javascript
+order: 3000

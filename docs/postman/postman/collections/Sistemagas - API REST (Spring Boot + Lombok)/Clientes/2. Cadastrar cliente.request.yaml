@@ -1,0 +1,24 @@
+$kind: http-request
+url: "{{baseUrl}}/api/clientes"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "nomeCliente": "Cliente Postman",
+      "telefone": "(11) 90000-0000",
+      "endereco": "Rua de Teste, 10",
+      "bairro": "Centro",
+      "ativo": true
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status 201', () => pm.response.to.have.status(201));
+      const cliente = pm.response.json();
+      pm.collectionVariables.set('clienteId', cliente.idCliente);
+      pm.test('ID gerado pelo banco', () => pm.expect(cliente.idCliente).to.be.a('number'));
+    language: text/javascript
+order: 2000

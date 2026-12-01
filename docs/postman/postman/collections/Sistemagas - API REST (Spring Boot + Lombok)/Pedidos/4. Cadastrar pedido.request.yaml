@@ -1,0 +1,23 @@
+$kind: http-request
+url: "{{baseUrl}}/api/pedidos"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "idCliente": {{pedidoClienteId}},
+      "idBotijao": {{pedidoBotijaoId}},
+      "dataPedido": "2026-11-30",
+      "statusPedido": false
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status 201', () => pm.response.to.have.status(201));
+      const pedido = pm.response.json();
+      pm.collectionVariables.set('pedidoId', pedido.idPedido);
+      pm.test('ID gerado pelo banco', () => pm.expect(pedido.idPedido).to.be.a('number'));
+    language: text/javascript
+order: 4000

@@ -1,0 +1,10 @@
+$kind: http-request
+url: "{{baseUrl}}/api/pedidos/{{pedidoId}}"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status 200', () => pm.response.to.have.status(200));
+      pm.test('ID conferido', () => pm.expect(pm.response.json().idPedido).to.eql(Number(pm.collectionVariables.get('pedidoId'))));
+    language: text/javascript
+order: 5000

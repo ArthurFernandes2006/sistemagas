@@ -1,0 +1,22 @@
+$kind: http-request
+url: "{{baseUrl}}/api/clientes/{{clienteId}}"
+method: PUT
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "nomeCliente": "Cliente Postman Atualizado",
+      "telefone": "(11) 90000-1111",
+      "endereco": "Rua de Teste, 20",
+      "bairro": "Centro",
+      "ativo": true
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status 200', () => pm.response.to.have.status(200));
+      pm.test('Nome atualizado', () => pm.expect(pm.response.json().nomeCliente).to.eql('Cliente Postman Atualizado'));
+    language: text/javascript
+order: 4000

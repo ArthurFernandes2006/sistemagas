@@ -1,0 +1,21 @@
+$kind: http-request
+url: "{{baseUrl}}/api/botijoes/{{botijaoId}}"
+method: PUT
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "tipoBotijao": "P13 Atualizado",
+      "pesoBotijao": 13.0,
+      "valorUnitario": 75.00,
+      "quantidadeEstoque": 20
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status 200', () => pm.response.to.have.status(200));
+      pm.test('Tipo atualizado', () => pm.expect(pm.response.json().tipoBotijao).to.eql('P13 Atualizado'));
+    language: text/javascript
+order: 4000

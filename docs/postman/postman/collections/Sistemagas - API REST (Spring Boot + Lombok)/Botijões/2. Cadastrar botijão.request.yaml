@@ -1,0 +1,23 @@
+$kind: http-request
+url: "{{baseUrl}}/api/botijoes"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "tipoBotijao": "P13 Postman",
+      "pesoBotijao": 13.0,
+      "valorUnitario": 70.00,
+      "quantidadeEstoque": 15
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status 201', () => pm.response.to.have.status(201));
+      const botijao = pm.response.json();
+      pm.collectionVariables.set('botijaoId', botijao.idBotijao);
+      pm.test('ID gerado pelo banco', () => pm.expect(botijao.idBotijao).to.be.a('number'));
+    language: text/javascript
+order: 2000
